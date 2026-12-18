@@ -5,6 +5,7 @@ import { HeroMetric } from "@/components/HeroMetric";
 import { flagship, projects } from "@/lib/projects";
 
 const modelLevelSkills = [
+  "LoRA sur un modèle de voix (OmniVoice) — diction publicitaire, en production",
   "ViT fine-tuning (LoRA, LP-FT) — détection de contenu généré par IA",
   "Whisper / NLLB — ASR et traduction en contexte bas-ressource",
   "CTranslate2 — optimisation d'inférence GPU",
@@ -18,8 +19,8 @@ const agentSkills = [
   "Conception d'outils et de skills pour agents, contrôles déterministes",
   "Garde-fous : validation humaine, conteneurs isolés, sorties réseau filtrées",
   "Évaluation de modèles, choix par phase, optimisation du cache et des coûts",
+  "Modèles auto-hébergés sur GPU serverless (image Docker, poids intégrés)",
   "LangGraph — agents RAG multi-outils",
-  "Production : files de travaux, GPU serverless, GCP, Docker",
 ];
 
 export default function Home() {
