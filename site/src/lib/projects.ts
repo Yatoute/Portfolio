@@ -7,9 +7,12 @@ export const badgeLabels: Record<Badge, string> = {
   agent: "Agent autonome",
 };
 
-export type ProjectStatus = "case-study" | "live-demo" | "write-up";
+export type ProjectStatus = "case-study" | "live-demo" | "write-up" | "live-product";
 
 export type Metric = { value: string; label: string };
+
+/** Vidéo verticale 9:16 servie depuis /public. */
+export type ProjectVideo = { src: string; poster: string; alt: string; caption: string };
 
 export type Project = {
   slug: string;
@@ -21,10 +24,47 @@ export type Project = {
   stack: string[];
   demoUrl?: string;
   repoUrl?: string;
-  group: "stage" | "perso";
+  /** Produit en ligne : adresse du site et de ses réalisations publiques. */
+  siteUrl?: string;
+  galleryUrl?: string;
+  video?: ProjectVideo;
+  group: "opsci" | "perso";
 };
 
 export const projects: Project[] = [
+  {
+    slug: "vidiane",
+    title: "Vidiane — l'agent IA qui écrit, filme et monte des publicités vidéo",
+    oneLiner:
+      "On lui donne le lien d'une plateforme, il rend une publicité finie : il écrit le plan, filme les vrais écrans, crée la voix et la musique, anime, monte et se relit. Conçu, développé et mis en ligne de bout en bout.",
+    badge: "agent",
+    status: "live-product",
+    metrics: [
+      { value: "En ligne", label: "bêta sur invitation" },
+      { value: "12", label: "vidéos en galerie publique" },
+      { value: "22 min", label: "pour une pub de 45 s (meilleure mesure, plan validé)" },
+    ],
+    stack: [
+      "Claude Code (Opus & Sonnet 5.5)",
+      "Python",
+      "Playwright",
+      "FFmpeg",
+      "LoRA (voix)",
+      "RunPod Serverless",
+      "Next.js",
+      "PostgreSQL",
+      "Docker",
+    ],
+    siteUrl: "https://vidiane.com",
+    galleryUrl: "https://vidiane.com/galerie",
+    video: {
+      src: "/videos/vidiane-228-connect.mp4",
+      poster: "/videos/vidiane-228-connect.jpg",
+      alt: "Publicité verticale réalisée par Vidiane pour les annonces de 228 Connect",
+      caption: "Publicité de 47 s réalisée par Vidiane pour 228 Connect.",
+    },
+    group: "perso",
+  },
   {
     slug: "detection-images-ia",
     title: "Détection d'images générées par IA — rappel ×6, en production",
@@ -39,7 +79,7 @@ export const projects: Project[] = [
     ],
     stack: ["ViT-Small (Community Forensics)", "PEFT/LoRA", "PyTorch", "LP-FT"],
     demoUrl: "/demos/detection-images",
-    group: "stage",
+    group: "opsci",
   },
   {
     slug: "detection-videos-ia",
@@ -55,7 +95,7 @@ export const projects: Project[] = [
     ],
     stack: ["ViT-Small (Community Forensics)", "Transformer (tête temporelle)", "PEFT/LoRA", "Lambda Cloud (A10)"],
     demoUrl: "/demos/detection-videos",
-    group: "stage",
+    group: "opsci",
   },
   {
     slug: "asr-langues-togolaises",
@@ -103,7 +143,7 @@ export const projects: Project[] = [
     ],
     stack: ["CTranslate2", "Argos Translate", "PyTorch", "GCP Cloud Functions", "Cloud Tasks"],
     demoUrl: "/demos/video-mining",
-    group: "stage",
+    group: "opsci",
   },
   {
     slug: "video-mining-pipeline",
@@ -119,7 +159,7 @@ export const projects: Project[] = [
     ],
     stack: ["PySceneDetect", "OpenCLIP", "WhisperX", "GCP Cloud Functions"],
     demoUrl: "/demos/video-mining",
-    group: "stage",
+    group: "opsci",
   },
   {
     slug: "monitoring-agent",
@@ -134,7 +174,7 @@ export const projects: Project[] = [
       { value: "//", label: "reconnexion multi-profils" },
     ],
     stack: ["Claude Code CLI", "Playwright", "Cloud Tasks", "Cloud Run Jobs"],
-    group: "stage",
+    group: "opsci",
   },
   {
     slug: "gptlight",
@@ -200,6 +240,9 @@ export const projects: Project[] = [
     group: "perso",
   },
 ];
+
+/** Projet mis en avant sur l'accueil et en tête de la page Projets. */
+export const flagship: Project = projects[0];
 
 export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);

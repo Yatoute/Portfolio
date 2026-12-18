@@ -1,0 +1,131 @@
+## Le problème
+
+Avec [Miacreno](https://miacreno.com), une application de réservation de
+salons au Togo, il fallait des vidéos pour la faire connaître. Une agence
+coûte cher, le montage prend des soirées, et les générateurs de vidéo
+inventent des écrans qui n'existent pas. J'ai donc construit l'agent qui fait
+ce travail, sur la **vraie application**.
+
+## Ce que fait Vidiane
+
+On lui donne le lien d'une plateforme, des enregistrements, des captures ou
+des diapositives. Il rend une publicité, un tutoriel ou une formation.
+
+```text
+ Lien ou fichiers
+       │
+   Accueil ──► Plan ──► [ le client valide ]
+                              │
+                          Tournage       Playwright filme les vrais écrans
+                              │
+                         Composition     scènes animées, textes, rythme
+                              │
+                          Montage        voix, musique, sons, rendu FFmpeg
+                              │
+                          Contrôle ──► [ le client relit ] ──► Livraison
+```
+
+Le client garde la main à deux moments : avant le tournage et avant la
+livraison. Rien n'est publié sans son accord.
+
+## L'ingénierie de l'agent
+
+### Le modèle décide, les outils exécutent
+
+Vidiane s'appuie sur **Claude Code**, piloté en sous-processus, avec un plugin
+de 12 skills et sa propre ligne de commande. Le modèle écrit, choisit et
+regarde le résultat. Filmer, synthétiser, animer, monter et mesurer passent
+par des commandes déterministes : avec la même entrée, le montage donne la
+même vidéo. Pour la composition, l'agent dispose d'une bibliothèque d'une
+cinquantaine de blocs de motion design.
+
+### Un agent long, découpé en phases
+
+Une vidéo demande plusieurs centaines de tours de modèle. Une seule session
+finirait par saturer et coûter cher.
+
+- **Un modèle par phase.** Opus 5.5 pour ce que le client juge (plan,
+  composition, présentation), Sonnet 5.5 pour l'exécution (accueil, tournage,
+  montage).
+- **Un relais écrit.** Chaque phase termine son journal par la phase suivante.
+  Le lanceur lit cette ligne et enchaîne, avec un nombre de phases et de
+  reprises plafonné : pas de boucle infinie.
+- **La reprise sur incident.** L'identifiant de session est enregistré dès le
+  départ : une phase coupée reprend là où elle s'est arrêtée.
+- **L'aiguillage des réponses.** Un simple « oui, c'est validé » est reconnu
+  par un petit classifieur. Il déclenche l'action sans relancer l'agent.
+
+### Un agent qui se relit
+
+L'agent regarde ses propres images et mesure sa vidéo : durées, lisibilité,
+part de l'image en mouvement, voix couverte par un son, plans noirs. Des
+relecteurs séparés jugent l'idée, le design et la langue.
+
+Ma règle : **prévenir avant de contrôler.** Un défaut repéré devient une
+donnée ou un outil que l'agent reçoit avant d'agir. Le contrôle reste en
+filet.
+
+### Des garde-fous dans le code, pas seulement dans le prompt
+
+- Chaque travail tourne dans un conteneur isolé : sans droits
+  administrateur, système en lecture seule, et seul l'espace du client
+  concerné est monté.
+- Une passerelle est la seule sortie réseau. Elle filtre les hôtes et garde
+  les clés des services GPU hors de portée de l'agent.
+- Pendant le tournage, toute requête vers un hôte interdit est bloquée. Cela
+  protège, par exemple, la production d'un client.
+
+## Mesurer, puis choisir
+
+**Le modèle.** J'ai fait jouer la phase de tournage à cinq modèles à poids
+ouverts (GLM, Qwen, DeepSeek, Mistral, Kimi), sur la même entrée, un essai
+chacun. Kimi K2.6 s'est le plus approché de Sonnet : des clips conformes, à un
+coût nettement plus bas. Mais sur une vidéo complète, il a rendu un travail
+nettement moins soigné. Kimi K3.1 Pro a rendu une vidéo soignée, en 83 minutes
+contre 22 à 30 pour Claude. Je suis resté sur Claude, avec des chiffres pour
+le justifier.
+
+**Le temps.** La meilleure mesure est de **22 minutes** de travail de l'agent,
+après validation du plan, pour une publicité de 45 s. Les vidéos les plus
+complexes en demandent jusqu'à 90.
+
+**Le cache.** Après la validation du plan, l'agent réécrivait de 129 000 à
+182 000 tokens de contexte. La cause : un réglage de sous-agent changeait la
+définition des outils et invalidait tout le cache. Je l'ai trouvée en
+comparant les requêtes, puis corrigée.
+
+**Le GPU.** Intégrer les poids des modèles à l'image a ramené le démarrage à
+froid de la voix d'environ 240 s à 69 s d'exécution.
+
+## La voix : du fine-tuning au produit
+
+Une voix qui lit ne vend pas. J'ai affiné par **LoRA** un modèle de synthèse
+multilingue (Chatterbox) pour qu'il joue un texte publicitaire : 5 595
+répliques, 6,1 heures, 20 voix, entraînement en 35 minutes sur une carte
+portable de 12 Go. L'écart de hauteur entre deux intentions de jeu est passé
+de 1,95 à 4,50 demi-tons.
+
+Les écoutes à l'aveugle n'ont pas toujours confirmé les mesures. J'ai donc
+continué à comparer d'autres modèles, et la production utilise aujourd'hui
+OmniVoice, avec son propre adaptateur LoRA.
+
+## En production
+
+- **Interface** en Next.js : comptes sur invitation, suivi en direct, plan à
+  valider, relecture avec remarques à la seconde près.
+- **Exécution** : file de travaux sur PostgreSQL, un conteneur par travail,
+  GPU serverless (RunPod) pour la voix, la musique et l'écoute.
+- **Qualité** : plus de 1 000 tests automatisés, intégration continue,
+  déploiement avec vérification de la version en ligne.
+
+## Ce qui reste difficile
+
+Vidiane est en bêta, sur invitation. La durée varie encore beaucoup d'une
+vidéo à l'autre, surtout quand la composition doit être reprise après le
+montage. C'est le chantier en cours.
+
+## Stack technique
+
+Claude Code · Claude Opus 5.5 et Sonnet 5.5 · Python · Playwright · FFmpeg ·
+PyTorch / LoRA · OmniVoice · ACE-Step · Wan 3.0 · RunPod Serverless ·
+Next.js · Prisma · PostgreSQL · Docker · GitHub Actions

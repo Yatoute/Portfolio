@@ -54,6 +54,23 @@ export default async function ProjectPage({
         </h1>
         <p className="text-xl leading-relaxed text-muted">{project.oneLiner}</p>
         <div className="flex flex-wrap gap-3 pt-2">
+          {project.siteUrl && (
+            <a
+              href={project.siteUrl}
+              className="rounded-full px-5 py-2.5 text-sm font-bold text-background transition-transform hover:scale-105"
+              style={{ background: "linear-gradient(135deg, var(--accent), var(--accent-2))" }}
+            >
+              Voir le produit en ligne →
+            </a>
+          )}
+          {project.galleryUrl && (
+            <a
+              href={project.galleryUrl}
+              className="card-glass rounded-full px-5 py-2.5 text-sm font-bold transition-colors hover:border-border-strong"
+            >
+              Vidéos réalisées
+            </a>
+          )}
           {project.demoUrl && (
             <Link
               href={project.demoUrl}
@@ -73,6 +90,23 @@ export default async function ProjectPage({
           )}
         </div>
       </div>
+
+      {project.video && (
+        <figure className="mx-auto flex w-full max-w-[340px] flex-col gap-3">
+          <video
+            controls
+            playsInline
+            preload="none"
+            poster={project.video.poster}
+            aria-label={project.video.alt}
+            className="aspect-[9/16] w-full rounded-3xl"
+          >
+            <source src={project.video.src} type="video/mp4" />
+            <a href={project.video.src}>Télécharger la vidéo</a>
+          </video>
+          <figcaption className="text-center text-sm text-muted">{project.video.caption}</figcaption>
+        </figure>
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {project.metrics.map((m) => (

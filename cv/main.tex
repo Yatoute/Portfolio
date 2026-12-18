@@ -122,7 +122,7 @@
 
   \vspace{0.20cm}
 
-  {\fontsize{13pt}{13pt}\selectfont\textbf{AI Engineer --- LLM Fine-tuning, MLOps \& Agents IA}}
+  {\fontsize{13pt}{13pt}\selectfont\textbf{AI Engineer --- Agents IA, LLM Fine-tuning \& MLOps}}
 
   \vspace{0.20cm}
 
@@ -151,7 +151,7 @@
 \section{PROFIL}
 
 \begin{onecolentry}
-AI Engineer diplômé en 2026 (ENSAI/ENSAE), spécialisé dans le fine-tuning et le déploiement de modèles open-weight en production, ainsi que la conception d’agents LLM autonomes. En stage chez \textbf{Opsci AI}, j’ai conçu un moteur de traduction en process (CTranslate2) qui a réduit de \textbf{90\% les coûts} d’infrastructure GCP et multiplié la vitesse par \textbf{77}, un pipeline de video mining (scènes, keyframes CLIP, transcription WhisperX) traitant des milliers de vidéos par heure, et un agent de monitoring autonome qui diagnostique et corrige des Cloud Functions de scraping en production. En parallèle, je fine-tune des modèles open-source (GPT-2 from scratch, QLoRA sur Qwen via LLaMA-Factory) et je conçois des agents orchestrés avec des LLM propriétaires (LangGraph). Je recherche un poste d’AI Engineer alliant ingénierie modèle et systèmes de production.
+AI Engineer diplômé en 2026 (ENSAI/ENSAE), spécialisé dans la conception d’agents IA autonomes et le fine-tuning de modèles open-weight, jusqu’en production. J’ai créé \textbf{Vidiane} (\hrefWithoutArrow{https://vidiane.com}{vidiane.com}), un agent IA en ligne qui part du lien d’une plateforme et rend une publicité vidéo finie. Chez \textbf{Opsci AI}, je développe la détection d’images et de vidéos générées par IA (rappel multiplié par \textbf{6} sur l’image, en production) et j’ai conçu un agent de monitoring qui diagnostique et corrige des Cloud Functions. Je recherche un poste d’AI Engineer alliant agents, ingénierie modèle et systèmes de production.
 \end{onecolentry}
 
 \vspace{0.10cm}
@@ -160,16 +160,21 @@ AI Engineer diplômé en 2026 (ENSAI/ENSAE), spécialisé dans le fine-tuning et
 
 \begin{twocolentry}{
 \textit{Paris, France} \\
-\textit{Mars 2026 – Sept 2026}}
-  \textbf{AI Engineer (stage)} \\
+\textit{Mars 2026 – Aujourd’hui}}
+  \textbf{AI Engineer} \\
   \textit{Opsci AI}
 \end{twocolentry}
 \vspace{0.04cm}
 \begin{onecolentry}
   \begin{highlights}
-    \item \textbf{Moteur de traduction en process} (CTranslate2/Argos, GPU) remplaçant un appel externe : \textbf{-90\% de coût} d’infrastructure GCP (400€$\rightarrow$40€/mois) et \textbf{$\times$77} plus rapide, via cache LRU des modèles, tuning de la taille de batch GPU et un mécanisme de fusion de requêtes concurrentes développé from scratch.
+    \item \textbf{Détection de contenus générés par IA (image \& vidéo)}, en cours - \href{https://yatoute.vercel.app/projects/detection-images-ia}{\faGlobe~démo live}.
+    \begin{highlights}
+      \item Image : ViT-Small fine-tuné par \textbf{LoRA} (deux étages), \textbf{rappel 89.8\%} (vs 14.4\% avant), \textbf{AUC 0.971} sur un jeu de test tenu à l'écart ; déployé en production.
+      \item Vidéo : tête d'attention temporelle sur embeddings \texttt{[CLS]} (16 frames, LoRA), \textbf{rappel 84.8\%, AUC 0.939}, entraînée sur 50k vidéos (vs 44.7\% de rappel pour une moyenne simple par frame).
+    \end{highlights}
+    \item \textbf{Agent de monitoring} (LLM agent) pour le diagnostic et la correction autonome des Cloud Functions de scraping en production~: détection de dérive de schéma, résolution de challenges anti-bot, reconnexion de sessions, capacité des files ajustée.
+    \item \textbf{Moteur de traduction en process} (CTranslate2/Argos, GPU) remplaçant un appel externe : \textbf{-90\% de coût} d’infrastructure GCP (400€$\rightarrow$40€/mois) et \textbf{$\times$77} plus rapide, via cache LRU, tuning du batch GPU et fusion de requêtes concurrentes.
     \item \textbf{Pipeline de video mining} sur GCP (Cloud Functions) : détection de scènes (PySceneDetect), sélection de keyframes par embeddings CLIP (OpenCLIP, Farthest Point Sampling), transcription audio (WhisperX) synchronisée par scène.
-    \item \textbf{Agent de monitoring} (LLM agent) pour le diagnostic et la correction autonome des Cloud Functions de scraping en production : détection de dérive de schéma, résolution de challenges anti-bot, reconnexion de sessions, gestion dynamique de la capacité des files de traitement.
   \end{highlights}
 \end{onecolentry}
 
@@ -184,7 +189,7 @@ AI Engineer diplômé en 2026 (ENSAI/ENSAE), spécialisé dans le fine-tuning et
 \vspace{0.04cm}
 \begin{onecolentry}
   \begin{highlights}
-    \item Conception de pipelines distribués sur GCP (Cloud Functions, Cloud Tasks, Cloud SQL) pour la collecte et l’analyse de données sociales à grande échelle.
+    \item Conception de pipelines distribués sur GCP (Cloud Functions, Tasks, SQL) pour collecter et analyser des données sociales.
     \item Analyse de discours géopolitiques via NLP : \textit{Cartographie thématique des discours sur la reconnaissance de l’État palestinien}.
   \end{highlights}
 \end{onecolentry}
@@ -214,11 +219,12 @@ AI Engineer diplômé en 2026 (ENSAI/ENSAE), spécialisé dans le fine-tuning et
 \section{PROJETS}
 \begin{onecolentry}
   \begin{highlights}
-  
- \item \textbf{Détection de contenus générés par IA (image \& vidéo)} - \href{https://yatoute.vercel.app/projects/detection-images-ia}{\faGlobe~démo live}.
+
+ \item \textbf{Vidiane – agent IA qui écrit, filme et monte des publicités vidéo (créateur)} - \href{https://vidiane.com}{\faGlobe~vidiane.com} - \href{https://yatoute.vercel.app/projects/vidiane}{étude de cas}.
 \begin{highlights}
-  \item ViT-Small fine-tuné par \textbf{LoRA} (deux étages) : \textbf{rappel 89.8\%, AUC 0.971} sur image (jeu de test tenu à l'écart), déployé en production chez Opsci AI.
-  \item Extension vidéo par tête d'attention temporelle sur embeddings \texttt{[CLS]} (16 frames, LoRA) : \textbf{rappel 84.8\%, AUC 0.939} sur 50k vidéos (vs 44.7\% pour une moyenne simple par frame).
+  \item Agent autonome multi-phases (\textbf{Claude Code}, Opus/Sonnet, 12 skills) : du lien d’une plateforme à la vidéo livrée (plan, tournage Playwright, voix, motion design, montage FFmpeg), avec reprise sur incident et validation humaine.
+  \item Contrôle qualité automatique et relecteurs LLM, conteneurs isolés, réseau filtré, modèles ouverts évalués, voix affinée (\textbf{LoRA}).
+  \item \textbf{En ligne (bêta)} : 12 vidéos en galerie publique, pub de 45 s en \textbf{22 min} d’agent (meilleure mesure, plan validé), plus de 1 000 tests ; Next.js, PostgreSQL, GPU serverless.
 \end{highlights}
 
 \vspace{0.10cm}
@@ -226,14 +232,14 @@ AI Engineer diplômé en 2026 (ENSAI/ENSAE), spécialisé dans le fine-tuning et
  \item \textbf{WhisperTogo – ASR \& traduction pour langues togolaises à ressources quasi nulles} - \href{https://yatoute.vercel.app/projects/asr-langues-togolaises}{\faGlobe~démo live}.
 \begin{highlights}
   \item \textbf{Whisper} fine-tuné (éwé, kabiyè, moba — absentes de tout modèle pré-entraîné) : \textbf{WER 16.3\%} en multilingue joint, tokens de langue initialisés depuis des proxys phonétiques.
-  \item \textbf{NLLB-200} fine-tuné pour la traduction (4 directions) : diagnostic et correction d'un bug de perte d'accents en sortie, BLEU 19.0 (moba→fr).
+  \item \textbf{NLLB-200} fine-tuné pour la traduction (4 directions), bug de perte d'accents corrigé, BLEU 19.0 (moba→fr).
 \end{highlights}
 
 \vspace{0.10cm}
 
-    \item \textbf{ChatPDF – Agent RAG agentique avec navigation de documents} \\
+    \item \textbf{ChatPDF – Agent RAG agentique avec navigation de documents}
     \begin{highlights}
-      \item Agent \textbf{LangGraph} avec outils (recherche sémantique FAISS, navigation entre chunks, lecture par page, OCR pour documents scannés), providers interchangeables (OpenAI / Ollama local).
+      \item Agent \textbf{LangGraph} avec outils : recherche sémantique FAISS, navigation entre chunks, lecture par page, OCR.
     \end{highlights}
 
 \vspace{0.10cm}
@@ -248,10 +254,10 @@ AI Engineer diplômé en 2026 (ENSAI/ENSAE), spécialisé dans le fine-tuning et
 \section{COMPÉTENCES}
 \begin{onecolentry}
 \begin{spaciouslist}
-    \item \textbf{Programmation \& Framework: } Python, SQL, Java, scikit-learn, PyTorch
-    \item \textbf{LLM Engineering :} Transformers, QLoRA/LoRA fine-tuning, LLaMA-Factory, LangGraph, agents LLM autonomes, CTranslate2, WhisperX, OpenCLIP, Ollama (VLM local), FAISS
-    \item \textbf{NLP classique :} BERT, UMAP, HDBSCAN, NER, Topic modeling
-    \item \textbf{Cloud \& Infra :} Google Cloud Platform, AWS, Terraform (HCL \& CDKTF)
+    \item \textbf{Programmation \& Framework: } Python, SQL, Java, TypeScript (Next.js), scikit-learn, PyTorch
+    \item \textbf{Agents IA :} Claude Code (skills, sous-agents), LangGraph, conception d’outils, garde-fous, évaluation et coûts des modèles
+    \item \textbf{Modèles \& NLP :} Transformers, LoRA/QLoRA, LLaMA-Factory, CTranslate2, WhisperX, OpenCLIP, Ollama, FAISS, BERT
+    \item \textbf{Cloud \& Infra :} Google Cloud Platform, AWS, RunPod (GPU serverless), Terraform (HCL \& CDKTF)
     \item \textbf{DevOps :} Docker, Kubernetes, GitHub Actions
     \item \textbf{Soft Skills :} Autonomie, rigueur, rédaction technique — \textbf{Langues :} Français (natif), Anglais (intermédiaire)
 \end{spaciouslist}

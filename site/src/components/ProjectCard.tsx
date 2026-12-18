@@ -4,6 +4,7 @@ import type { Project } from "@/lib/projects";
 
 const statusLabels: Record<Project["status"], string> = {
   "live-demo": "● Démo en ligne",
+  "live-product": "● Produit en ligne",
   "case-study": "Étude de cas",
   "write-up": "Deep dive",
 };
@@ -26,7 +27,7 @@ export function ProjectCard({ project }: { project: Project }) {
         <Badge type={project.badge} />
         <span
           className="text-[11px] font-medium"
-          style={{ color: project.status === "live-demo" ? "var(--badge-model-fg)" : "var(--muted)" }}
+          style={{ color: project.status.startsWith("live") ? "var(--badge-model-fg)" : "var(--muted)" }}
         >
           {statusLabels[project.status]}
         </span>

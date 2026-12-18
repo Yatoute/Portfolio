@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ProjectCard } from "@/components/ProjectCard";
+import { FlagshipCard } from "@/components/FlagshipCard";
 import { HeroMetric } from "@/components/HeroMetric";
-import { projects } from "@/lib/projects";
+import { flagship, projects } from "@/lib/projects";
 
 const modelLevelSkills = [
   "ViT fine-tuning (LoRA, LP-FT) — détection de contenu généré par IA",
@@ -12,15 +13,17 @@ const modelLevelSkills = [
   "OpenCLIP — embeddings & sélection de keyframes",
 ];
 
-const systemsSkills = [
+const agentSkills = [
+  "Agents autonomes multi-phases — état, reprise, passage de relais (Claude Code)",
+  "Conception d'outils et de skills pour agents, contrôles déterministes",
+  "Garde-fous : validation humaine, conteneurs isolés, sorties réseau filtrées",
+  "Évaluation de modèles, choix par phase, optimisation du cache et des coûts",
   "LangGraph — agents RAG multi-outils",
-  "Cloud Functions & Cloud Tasks (GCP)",
-  "Pipelines distribués, resumable & timeout-aware",
-  "Agents LLM autonomes avec garde-fous de sécurité",
+  "Production : files de travaux, GPU serverless, GCP, Docker",
 ];
 
 export default function Home() {
-  const featured = projects.slice(0, 4);
+  const featured = projects.filter((p) => p !== flagship).slice(0, 4);
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-28 px-6 py-20 sm:py-28">
@@ -33,21 +36,18 @@ export default function Home() {
           AI Engineer
         </p>
         <h1 className="max-w-4xl text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
-          Je fine-tune et déploie des{" "}
-          <span className="text-gradient">modèles open-weight</span> en
-          production.
+          Je construis des{" "}
+          <span className="text-gradient">agents IA autonomes</span> et je{" "}
+          <span className="whitespace-nowrap">fine-tune</span> des modèles, jusqu&apos;en production.
         </h1>
         <p className="max-w-2xl text-lg leading-relaxed text-muted sm:text-xl">
-          En stage chez Opsci AI, j&apos;ai diagnostiqué les angles morts d&apos;un
-          détecteur d&apos;images générées par IA puis corrigé par fine-tuning LoRA
-          (rappel ×6, déployé en production), avant d&apos;étendre l&apos;architecture à la
-          vidéo avec une tête d&apos;attention temporelle entraînée sur 50&nbsp;000
-          vidéos. En parallèle, j&apos;ai fine-tuné Whisper et NLLB pour trois langues
-          togolaises sans ressources numériques (éwé, kabiyè, moba) — reconnaissance
-          vocale et traduction. J&apos;ai aussi construit un moteur de traduction
-          interne (-90% de coût, ×77 plus rapide), un pipeline de video mining à
-          grande échelle, et un agent de monitoring autonome pour des Cloud
-          Functions de scraping en production.
+          J&apos;ai créé <strong className="font-semibold text-foreground">Vidiane</strong>,
+          un agent IA en ligne qui part du lien d&apos;une plateforme et rend une
+          publicité vidéo finie : il écrit, filme, anime, monte et se relit. Chez
+          Opsci AI, je développe la détection d&apos;images et de vidéos générées
+          par IA (rappel ×6 sur l&apos;image, en production) et j&apos;ai conçu un
+          agent qui diagnostique et corrige des Cloud Functions. J&apos;ai aussi fine-tuné Whisper et NLLB pour trois langues
+          togolaises sans ressources numériques.
         </p>
         <div className="flex flex-wrap gap-3 pt-2">
           <Link
@@ -67,16 +67,16 @@ export default function Home() {
 
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <HeroMetric
+            value="1 lien → 1 pub"
+            label="agent IA de production vidéo, en ligne"
+            projectSlug="vidiane"
+            projectName="Vidiane"
+          />
+          <HeroMetric
             value="89.8%"
             label="rappel détection images IA (vs 14.4%)"
             projectSlug="detection-images-ia"
             projectName="Détection d'images IA"
-          />
-          <HeroMetric
-            value="84.8%"
-            label="rappel détection vidéos IA (vs 44.7%)"
-            projectSlug="detection-videos-ia"
-            projectName="Détection de vidéos IA"
           />
           <HeroMetric
             value="8.9%"
@@ -93,8 +93,30 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Positioning: model-level vs systems */}
+      {/* Flagship project */}
+      <section className="flex flex-col gap-8">
+        <h2 className="text-3xl font-extrabold tracking-tight">Projet phare</h2>
+        <FlagshipCard project={flagship} />
+      </section>
+
+      {/* Positioning: agents & systems vs model-level */}
       <section className="grid gap-6 sm:grid-cols-2">
+        <div
+          className="card-glass glow-border flex flex-col gap-4 rounded-3xl p-7"
+          style={{ "--glow-color": "var(--badge-agent-fg)" } as React.CSSProperties}
+        >
+          <h2 className="text-sm font-bold uppercase tracking-wide" style={{ color: "var(--badge-agent-fg)" }}>
+            Agents IA &amp; systèmes
+          </h2>
+          <ul className="flex flex-col gap-2.5 text-sm text-muted">
+            {agentSkills.map((s) => (
+              <li key={s} className="flex gap-2.5">
+                <span style={{ color: "var(--badge-agent-fg)" }}>▸</span>
+                {s}
+              </li>
+            ))}
+          </ul>
+        </div>
         <div
           className="card-glass glow-border flex flex-col gap-4 rounded-3xl p-7"
           style={{ "--glow-color": "var(--badge-model-fg)" } as React.CSSProperties}
@@ -106,22 +128,6 @@ export default function Home() {
             {modelLevelSkills.map((s) => (
               <li key={s} className="flex gap-2.5">
                 <span style={{ color: "var(--badge-model-fg)" }}>▸</span>
-                {s}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div
-          className="card-glass glow-border flex flex-col gap-4 rounded-3xl p-7"
-          style={{ "--glow-color": "var(--badge-orchestration-fg)" } as React.CSSProperties}
-        >
-          <h2 className="text-sm font-bold uppercase tracking-wide" style={{ color: "var(--badge-orchestration-fg)" }}>
-            Systèmes &amp; orchestration
-          </h2>
-          <ul className="flex flex-col gap-2.5 text-sm text-muted">
-            {systemsSkills.map((s) => (
-              <li key={s} className="flex gap-2.5">
-                <span style={{ color: "var(--badge-orchestration-fg)" }}>▸</span>
                 {s}
               </li>
             ))}

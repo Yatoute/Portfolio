@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Yatoute MINTOAMA — AI Engineer",
   description:
-    "AI Engineer spécialisé dans le fine-tuning et le déploiement de modèles open-weight en production : optimisation d'inférence, QLoRA, agents LLM, pipelines ML.",
+    "AI Engineer : conception d'agents IA autonomes (Vidiane), fine-tuning et déploiement de modèles open-weight en production.",
 };
 
 export const viewport: Viewport = {
