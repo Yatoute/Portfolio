@@ -1,87 +1,45 @@
-> **Testez le détecteur en direct** — uploadez une image sur la [démo de détection](/demos/detection-images) pour voir le score de probabilité "généré par IA" prédit en temps réel.
+> **Testez le détecteur en direct** : déposez une image sur la [démo de détection](/demos/detection-images).
 
 ## Le problème
 
-Une plateforme de veille et d'analyse de contenu doit pouvoir dire si une image
-collectée sur les réseaux sociaux a été générée par IA — un signal de plus en
-plus central en contexte de désinformation. Les détecteurs académiques
-publiés se comportent bien sur leurs propres benchmarks, mais s'effondrent
-face à des générateurs apparus après leur entraînement, y compris les
-architectures les plus récentes. Un détecteur généraliste ne peut donc pas
-être déployé sans un diagnostic préalable de ses angles morts spécifiques au
-contexte d'usage visé.
+Chez Opsci, la plateforme analyse des contenus collectés sur les réseaux
+sociaux et doit savoir si une image a été générée par IA. Les détecteurs
+publiés tiennent sur leurs benchmarks, mais s'effondrent face aux
+générateurs récents : le meilleur modèle ouvert que j'ai testé ne retrouvait
+que 14 % des images IA de notre jeu de test.
 
-## Diagnostic empirique avant tout choix de modèle
+## Mon approche
 
-Le choix du modèle de base n'a pas été arbitraire : plusieurs détecteurs
-open source ont été comparés sur un petit échantillon de calibration
-interne, construit pour séparer nettement une ancre "humaine" (images
-antérieures à la généralisation des générateurs modernes, donc certainement
-authentiques) d'une ancre "IA" générée localement. Parmi les candidats — un
-classifieur linéaire sur représentation CLIP gelée, un détecteur fondé sur
-les relations entre pixels voisins, plusieurs ViT pré-entraînés — **Community
-Forensics** (ViT-Small, ~22M paramètres, entraîné de bout en bout sur 2,7M
-images et 4 803 générateurs distincts) s'est distingué par la séparation la
-plus nette entre les deux ancres.
+**Choisir la base par la mesure.** J'ai comparé plusieurs détecteurs ouverts
+sur un jeu de calibration : des images authentiques antérieures aux
+générateurs modernes, et des images que j'ai générées. Community Forensics
+(ViT-Small, 22 M de paramètres) séparait le mieux les deux.
 
-## Architecture : ViT-Small + adaptation LoRA
+**Trouver ses angles morts.** Par génération contrôlée, j'ai identifié les
+générateurs qu'il ne reconnaissait pas.
 
-```
-Image d'entrée
-   │
-   ▼
-ViT-Small (12 blocs, gelés en étage 1)
-   │  LayerNorm → attention multi-têtes → résiduel → LayerNorm → MLP → résiduel, ×12
-   ▼
-Extraction du jeton [CLS] (384 dim.)
-   │
-   ▼
-Tête linéaire + sigmoïde → p(IA) ∈ [0,1]
+**Corriger sans perdre la généralisation.** J'ai entraîné en deux étages
+(LP-FT, Kumar et al. 2022) : d'abord la tête seule, le ViT gelé, puis une
+adaptation LoRA de l'attention des derniers blocs. Seuls 0,45 % des
+paramètres sont entraînés, ce qui préserve ce que le modèle sait déjà
+détecter.
+
+```text
+Image ─▶ ViT-Small (+ LoRA sur Wq/Wv) ─▶ jeton [CLS] ─▶ tête linéaire ─▶ p(IA)
 ```
 
-Entraînement en deux étages (**LP-FT**, Kumar et al. 2022) plutôt qu'un
-fine-tuning direct : un fine-tuning complet depuis une tête aléatoire déforme
-les caractéristiques pré-entraînées dans les seules directions couvertes par
-les données d'entraînement vues, ce qui dégrade spécifiquement la
-généralisation hors distribution — exactement ce qu'on cherche à préserver
-ici.
+## Résultats
 
-- **Étage 1** — backbone entièrement gelé, seule la tête de classification
-  est entraînée.
-- **Étage 2** — adaptation **LoRA** des projections `Wq`/`Wv` des 8 derniers
-  blocs d'attention sur 12 (r=8, α=16), initialisée depuis la tête déjà
-  entraînée à l'étage 1 — jamais une tête aléatoire. **0,45% des paramètres**
-  du modèle sont entraînables (98 689 / 21 910 658).
-
-<div className="not-prose grid grid-cols-1 gap-3 sm:grid-cols-3 my-6">
-  <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-    <div className="text-2xl font-bold text-[var(--accent)]">14.4% → 89.8%</div>
-    <div className="text-xs text-[var(--muted)]">rappel, avant/après fine-tuning (×6+)</div>
-  </div>
-  <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-    <div className="text-2xl font-bold text-[var(--accent)]">0.779 → 0.971</div>
-    <div className="text-xs text-[var(--muted)]">AUC, sans perte de précision (78.8%)</div>
-  </div>
-  <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-    <div className="text-2xl font-bold text-[var(--accent)]">95.9% / 84.6%</div>
-    <div className="text-xs text-[var(--muted)]">rappel génération contrôlée / organique</div>
-  </div>
-</div>
-
-Ces chiffres sont mesurés sur un jeu de test indépendant, jamais utilisé pour
-l'entraînement ni pour la sélection du checkpoint — et se comparent
-favorablement à l'état de l'art publié : le meilleur détecteur
-académique/gouvernemental recensé plafonne à 74,8% d'AUC, et aucun détecteur
-commercial testé dans un benchmark indépendant ne dépasse 90% d'exactitude.
+Sur un jeu de test tenu à l'écart de l'entraînement : le rappel passe de
+14,4 % à **89,8 %** et l'AUC de 0,779 à **0,971**, sans perte de précision.
 
 ## En production
 
-Le modèle fine-tuné tourne en production chez Opsci, où il score les images
-collectées à l'échelle de l'entreprise pour environ **5$ par million de
-posts traités**. Le cycle diagnostic → fine-tuning n'est pas un one-shot : il
-est reconduit à chaque apparition d'un nouveau générateur sur le marché.
+Le modèle tourne chez Opsci pour environ **5 $ par million de posts**. Je
+relance le cycle diagnostic puis affinage à chaque nouveau générateur
+important.
 
 ## Stack technique
 
-ViT-Small (Community Forensics) · PEFT/LoRA · PyTorch · Hugging Face
+PyTorch · ViT-Small (Community Forensics) · PEFT / LoRA · Hugging Face
 Transformers

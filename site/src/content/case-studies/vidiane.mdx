@@ -1,213 +1,85 @@
 ## Le problème
 
-Avec [Miacreno](https://miacreno.com), une application de réservation de
-salons au Togo, il fallait des vidéos pour la faire connaître. Une agence
-coûte cher, le montage prend des soirées, et les générateurs de vidéo
-inventent des écrans qui n'existent pas. J'ai donc construit l'agent qui fait
-ce travail, sur la **vraie application**, avec une voix qui joue le texte
-comme une voix de publicité.
+Pour faire connaître [Miacreno](https://miacreno.com), une application de
+réservation de salons au Togo, il fallait des vidéos. Une agence coûte cher,
+le montage prend des soirées, et les générateurs de vidéo inventent des
+écrans qui n'existent pas. J'ai construit Vidiane pour faire ce travail sur
+la vraie application.
 
-## Ce que fait Vidiane
+## Ce que j'ai construit
 
-On lui donne le lien d'une plateforme, des enregistrements, des captures ou
-des diapositives. Il rend une publicité, un tutoriel ou une formation. Le
-client valide le plan avant le tournage et relit la vidéo avant la
-livraison. Rien n'est publié sans son accord.
-
-## L'architecture
+Vidiane reçoit le lien d'une plateforme, des enregistrements ou des
+diapositives, et rend une publicité, un tutoriel ou une formation. Le client
+valide le plan, puis relit la vidéo avant la livraison.
 
 ```text
- Navigateur ── vidiane.com (Next.js, Prisma)
-                  │
-             PostgreSQL : comptes, projets, file de travaux
-                  │
-             Service de travaux : un conteneur isolé par travail
-                  │
-             Agent : Claude Code + plugin Vidiane (12 skills)
-                  │   décide, écrit, regarde ses images
-                  ▼
-             Outils déterministes (Python) : capture Playwright,
-             motion design, montage FFmpeg, contrôles qualité
-                  │
-             Passerelle : seule sortie réseau, hôtes filtrés
-                  │
-        ┌─────────┴──────────────────────┐
-        ▼                                ▼
-  RunPod Serverless, image maison    Wan 3.0 (API)
-  · voix : OmniVoice + mon LoRA      scène d'accroche
-  · musique : ACE-Step
-  · écoute : séparation, transcription, mesures
+vidiane.com (Next.js) ──▶ file de travaux (PostgreSQL)
+                               │
+                               ▼
+              Conteneur isolé, un par vidéo
+              Agent Claude Code (Opus / Sonnet)
+              + mes outils : Playwright, motion design,
+                FFmpeg, contrôles qualité
+                               │  réseau filtré
+               ┌───────────────┴───────────────┐
+               ▼                               ▼
+   RunPod Serverless, mon image          Wan 3.0 (API)
+   voix : OmniVoice + mon LoRA           scène d'accroche
+   musique : ACE-Step
+   analyse audio : Whisper
 ```
 
-Trois couches, chacune avec un rôle net :
+## L'agent
 
-- **L'agent décide.** Il écrit le plan, les parcours à filmer, les scènes et
-  le montage, puis il regarde le résultat et corrige.
-- **Les outils exécutent sans improviser.** Avec la même entrée, le montage
-  donne la même vidéo.
-- **Les modèles lourds tournent sur mon GPU serverless.** Seul l'appel au
-  moteur part ; la vidéo et les fichiers du client restent sur le serveur.
+J'ai construit l'agent sur Claude Code, que je pilote depuis Python. Il
+travaille par phases (plan, tournage, composition, montage, présentation),
+chacune avec le modèle qui lui convient : Opus pour ce que le client juge,
+Sonnet pour l'exécution. Il appelle des outils que j'ai écrits, regarde ses
+propres images, mesure sa vidéo et corrige avant de livrer. Une phase
+interrompue reprend là où elle s'est arrêtée.
 
-## Mes modèles : une voix affinée pour la publicité
+La sécurité est dans le code, pas seulement dans le prompt : chaque vidéo
+tourne dans un conteneur isolé, et une passerelle filtre tout le trafic
+réseau de l'agent.
 
-Un modèle de synthèse vocale lit un texte. Une publicité demande une voix qui
-le **joue** : appuis, mélodie, débit tenu. Les modèles ouverts que j'ai
-essayés lisaient correctement le français, sans ce jeu. J'ai donc affiné le
-mien.
+## La voix : un modèle que j'ai affiné
 
-### Les données
+Les modèles de synthèse vocale ouverts lisent bien le français, mais pas
+comme une voix de publicité. J'ai donc affiné **OmniVoice par LoRA** sur un
+corpus que j'ai constitué : séparation voix et musique (Demucs),
+transcription (Whisper), regroupement par locuteur et filtres de qualité,
+soit 4 256 répliques de 15 voix.
 
-J'ai construit une chaîne de préparation de données audio : séparation de la
-voix et de la musique (Demucs), transcription mot à mot (Whisper), découpage
-en phrases de 2 à 12 s, regroupement par locuteur à partir d'empreintes
-vocales, puis filtres de qualité : plusieurs voix, musique restante, texte
-douteux (deux transcriptions qui divergent), doublons. Chaque rejet garde son
-motif, pour régler les seuils.
+J'évalue chaque version par des mesures objectives (stabilité du ton,
+fidélité du timbre, justesse du texte prononcé), puis par une écoute à
+l'aveugle. Avant OmniVoice, j'ai affiné et comparé Chatterbox, VoxCPM2 et
+Qwen3-TTS.
 
-Le jeu d'entraînement final compte **4 256 répliques de 15 voix**, plus 125
-répliques de validation jamais vues. Je n'ai gardé que les débits de 2,2 à
-3,8 mots par seconde, sans jamais accélérer ni ralentir un enregistrement :
-le modèle apprend le rythme qu'il entend.
+## Auto-hébergé sur GPU serverless
 
-### L'entraînement
+La voix, la musique et l'analyse audio tournent sur **RunPod Serverless**,
+dans une image Docker que je construis avec GitHub Actions. En intégrant les
+poids à l'image et en gardant les modèles chargés entre deux appels, j'ai
+ramené le démarrage à froid de 4 minutes à 1 minute ; un appel à chaud
+répond en 4 secondes.
 
-- **Modèle de base :** OmniVoice (licence Apache 2.0), qui clone une voix à
-  partir d'une référence de quelques secondes.
-- **Méthode :** LoRA (PEFT), rang 16, alpha 32, sur les projections
-  d'attention et du MLP ; le reste du modèle est figé.
-- **Matériel :** ma carte portable de 12 Go, environ 3 pas par seconde,
-  4 800 pas avec un point de sauvegarde tous les 400.
-- **Choix du point :** le pas 4 400 a la meilleure perte de validation
-  (3,85). Je l'ai retenu après une écoute de chaque point sur une publicité
-  entière, face au modèle d'origine.
+## Mesurer avant de choisir
 
-### L'évaluation
+J'ai confronté cinq modèles à poids ouverts (GLM, Qwen, DeepSeek, Mistral,
+Kimi) à Claude sur la même tâche. Le meilleur a rendu une vidéo correcte en
+83 minutes, contre 22 à 30 pour Claude : je suis resté sur Claude. J'ai aussi
+trouvé et corrigé un défaut qui invalidait le cache de prompt à chaque
+validation de plan.
 
-Je ne me fie pas à la seule perte. Chaque version est mesurée sur les mêmes
-textes, avec la même référence et la même graine :
+## Résultats
 
-- débit en mots par seconde ;
-- écart de hauteur d'une scène à l'autre, pour qu'une voix ne change pas de
-  ton en cours de vidéo ;
-- ressemblance au timbre visé et fidélité du texte prononcé ;
-- puis une écoute à l'aveugle, à volume égalisé.
-
-Avant OmniVoice, j'ai affiné trois versions de Chatterbox (LoRA, jusqu'à
-5 595 répliques, 20 voix et 6,1 h d'audio), sur une carte louée puis en
-local. L'écart de hauteur entre deux intentions de jeu y passait de 1,95 à
-4,50 demi-tons. J'ai aussi comparé VoxCPM2 et Qwen3-TTS. Ces essais m'ont
-appris que la mesure ne prédit pas toujours la préférence à l'oreille : la
-décision finale passe par l'écoute.
-
-### Le réglage qui compte
-
-Le modèle copie le rythme de sa référence. Pour chaque voix du catalogue, je
-choisis donc un extrait d'origine dont le débit se situe entre 3,5 et 4,2
-mots par seconde, jamais retouché. Le clone parle alors à environ 3,5 mots
-par seconde, le rythme d'une publicité. Le débit mesuré de chaque voix sert
-ensuite à l'agent pour écrire un texte qui tient dans la durée de la scène.
-
-## L'auto-hébergement sur GPU serverless
-
-Les modèles tournent sur **RunPod Serverless**, avec des images que je
-construis moi-même :
-
-- **Des images Docker numérotées**, construites par GitHub Actions : chaque
-  mise à jour peut être annulée en remettant l'étiquette précédente.
-- **Des versions épinglées :** révisions des modèles, environnement Python de
-  chaque moteur et poids de mon adaptateur sont listés dans un manifeste ;
-  une commande vérifie l'installation.
-- **Les poids dans l'image,** en quatre couches tirées en parallèle. Les
-  poids privés passent par un secret de construction, jamais écrit dans une
-  couche.
-- **Des moteurs persistants :** le gestionnaire garde la voix, la musique et
-  l'écoute chargées d'un appel à l'autre. Si la mémoire manque, il décharge
-  les autres moteurs et refait l'appel.
-
-Effet mesuré à la mise en place des poids dans l'image : le moteur de voix
-d'un worker froid est passé de 246 s à 69 s (import, chargement et
-synthèse), et un appel à chaud répond en 4 s.
-
-## L'ingénierie de l'agent
-
-### Un agent long, découpé en phases
-
-Une vidéo demande plusieurs centaines de tours de modèle.
-
-- **Un modèle par phase.** Opus 5.5 pour ce que le client juge (plan,
-  composition, présentation), Sonnet 5.5 pour l'exécution (accueil, tournage,
-  montage).
-- **Un relais écrit.** Chaque phase termine son journal par la phase suivante.
-  Le lanceur lit cette ligne et enchaîne, avec un nombre de phases et de
-  reprises plafonné : pas de boucle infinie.
-- **La reprise sur incident.** L'identifiant de session est enregistré dès le
-  départ : une phase coupée reprend là où elle s'est arrêtée.
-- **L'aiguillage des réponses.** Un simple « oui, c'est validé » est reconnu
-  par un petit classifieur. Il déclenche l'action sans relancer l'agent.
-
-### Un agent qui se relit
-
-L'agent regarde ses propres images et mesure sa vidéo : durées, lisibilité,
-part de l'image en mouvement, voix couverte par un son, plans noirs. Des
-relecteurs séparés jugent l'idée, le design et la langue. Pour composer, il
-dispose d'une bibliothèque d'une cinquantaine de blocs de motion design.
-
-Ma règle : **prévenir avant de contrôler.** Un défaut repéré devient une
-donnée ou un outil que l'agent reçoit avant d'agir. Le contrôle reste en
-filet.
-
-### Des garde-fous dans le code, pas seulement dans le prompt
-
-- Chaque travail tourne dans un conteneur isolé : sans droits
-  administrateur, système en lecture seule, et seul l'espace du client
-  concerné est monté.
-- La passerelle est la seule sortie réseau. Elle filtre les hôtes et garde
-  les clés des services GPU hors de portée de l'agent.
-- Pendant le tournage, toute requête vers un hôte interdit est bloquée. Cela
-  protège, par exemple, la production d'un client.
-
-## Mesurer, puis choisir
-
-**Le modèle de l'agent.** J'ai fait jouer la phase de tournage à cinq modèles
-à poids ouverts (GLM, Qwen, DeepSeek, Mistral, Kimi), sur la même entrée, un
-essai chacun. Kimi K2.6 s'est le plus approché de Sonnet : des clips
-conformes, à un coût nettement plus bas. Mais sur une vidéo complète, il a
-rendu un travail nettement moins soigné. Kimi K3.1 Pro a rendu une vidéo
-soignée, en 83 minutes contre 22 à 30 pour Claude. Je suis resté sur Claude,
-avec des chiffres pour le justifier.
-
-**Le temps.** La meilleure mesure est de **22 minutes** de travail de l'agent,
-après validation du plan, pour une publicité de 45 s. Les vidéos les plus
-complexes en demandent jusqu'à 90.
-
-**Le cache.** Après la validation du plan, l'agent réécrivait de 129 000 à
-182 000 tokens de contexte. La cause : un réglage de sous-agent changeait la
-définition des outils et invalidait tout le cache. Je l'ai trouvée en
-comparant les requêtes, puis corrigée.
-
-## En production
-
-- **Interface** en Next.js : comptes sur invitation, suivi en direct, plan à
-  valider, relecture avec remarques à la seconde près.
-- **Exécution** : file de travaux sur PostgreSQL, un conteneur par travail,
-  GPU serverless pour la voix, la musique et l'écoute.
-- **Qualité** : plus de 1 000 tests automatisés, intégration continue,
-  déploiement avec vérification de la version en ligne.
-
-## Ce qui reste difficile
-
-Vidiane est en bêta, sur invitation. La durée varie encore beaucoup d'une
-vidéo à l'autre, surtout quand la composition doit être reprise après le
-montage. Côté voix, un worker qui démarre sur une machine sans l'image reste
-long, le temps de la télécharger. Ce sont les chantiers en cours.
+- En ligne, en bêta sur invitation, avec 12 vidéos dans la
+  [galerie publique](https://vidiane.com/galerie).
+- Une publicité de 45 secondes en 22 minutes de travail de l'agent.
+- Plus de 1 000 tests automatisés et un déploiement continu.
 
 ## Stack technique
 
-**Agent :** Claude Code · Claude Opus 5.5 et Sonnet 5.5 · Python ·
-Playwright · FFmpeg
-
-**Modèles :** PyTorch · PEFT / LoRA · OmniVoice · Chatterbox · Whisper ·
-Demucs · ACE-Step · Wan 3.0
-
-**Infrastructure :** RunPod Serverless · Docker · GitHub Actions · Next.js ·
-Prisma · PostgreSQL
+Claude Code (Opus, Sonnet) · PyTorch · PEFT / LoRA · OmniVoice · Whisper ·
+Demucs · ACE-Step · RunPod Serverless · Docker · GitHub Actions · Playwright
+· FFmpeg · Next.js · PostgreSQL

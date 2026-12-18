@@ -36,7 +36,7 @@ export const projects: Project[] = [
     slug: "vidiane",
     title: "Vidiane — l'agent IA qui écrit, filme et monte des publicités vidéo",
     oneLiner:
-      "On lui donne le lien d'une plateforme, il rend une publicité finie : il écrit le plan, filme les vrais écrans, crée la voix et la musique, anime, monte et se relit. La voix vient d'un modèle que j'ai affiné pour la publicité et que j'auto-héberge sur GPU.",
+      "Mon agent IA reçoit le lien d'une plateforme et rend une publicité finie : il écrit, filme les vrais écrans, anime, monte et se relit. Sa voix vient d'un modèle que j'ai affiné et que j'héberge sur GPU.",
     badge: "agent",
     status: "live-product",
     metrics: [
@@ -70,7 +70,7 @@ export const projects: Project[] = [
     slug: "detection-images-ia",
     title: "Détection d'images générées par IA — rappel ×6, en production",
     oneLiner:
-      "Diagnostic des angles morts d'un détecteur ViT (Community Forensics) par génération contrôlée, puis correction par fine-tuning LoRA en deux étages (LP-FT) — déployé en production chez Opsci.",
+      "J'ai trouvé les angles morts d'un détecteur ViT face aux générateurs récents, puis je les ai corrigés par un fine-tuning LoRA en deux étages. En production chez Opsci.",
     badge: "model",
     status: "live-demo",
     metrics: [
@@ -86,7 +86,7 @@ export const projects: Project[] = [
     slug: "detection-videos-ia",
     title: "Détection de vidéos générées par IA — tête d'attention temporelle",
     oneLiner:
-      "Le détecteur d'images ci-dessus, appliqué frame par frame par simple moyenne, plafonnait à 44.7% de rappel. Une tête d'attention temporelle sur les embeddings CLS des frames, entraînée sur 50k vidéos, referme l'écart.",
+      "Mon détecteur d'images, moyenné image par image, ne retrouvait que 44.7% des vidéos IA. Une tête d'attention temporelle entraînée sur 50k vidéos porte le rappel à 84.8%.",
     badge: "model",
     status: "live-demo",
     metrics: [
@@ -102,7 +102,7 @@ export const projects: Project[] = [
     slug: "asr-langues-togolaises",
     title: "ASR pour l'éwé, le kabiyè et le moba",
     oneLiner:
-      "Fine-tuning de Whisper pour trois langues nationales togolaises absentes du vocabulaire de tout modèle pré-entraîné, avec initialisation des jetons de langue depuis des proxys phonétiques (yoruba, haoussa).",
+      "J'ai appris à Whisper trois langues nationales du Togo qu'aucun modèle ne connaissait, en constituant les corpus et en ajoutant leurs jetons de langue.",
     badge: "model",
     status: "live-demo",
     metrics: [
@@ -118,7 +118,7 @@ export const projects: Project[] = [
     slug: "traduction-langues-togolaises",
     title: "Traduction éwé/kabiyè/moba ↔ français",
     oneLiner:
-      "Diagnostic d'un bug systématique de NLLB (perte des accents français en sortie, jusqu'à 95% des cas) puis fine-tuning complet d'un modèle partagé pour 3 langues × 4 directions, sous contrainte de 6 Go de VRAM.",
+      "J'ai trouvé un défaut systématique de NLLB (accents français perdus), puis affiné un modèle unique qui traduit entre le français et trois langues togolaises, sur 6 Go de VRAM.",
     badge: "model",
     status: "live-demo",
     metrics: [
@@ -134,7 +134,7 @@ export const projects: Project[] = [
     slug: "translation-cost-optimization",
     title: "Moteur de traduction — -90% de coût, ×77 plus rapide",
     oneLiner:
-      "Remplacement d'un appel externe LibreTranslate par un moteur de traduction en process (CTranslate2/Argos, GPU) couvrant 50 langues avec détection automatique de la langue source, et un mécanisme de fusion de requêtes développé from scratch.",
+      "J'ai remplacé un service de traduction externe par un moteur intégré sur GPU (CTranslate2), qui regroupe les requêtes en batchs. Même qualité, 50 langues, 90% de coût en moins.",
     badge: "model",
     status: "live-demo",
     metrics: [
@@ -150,7 +150,7 @@ export const projects: Project[] = [
     slug: "video-mining-pipeline",
     title: "Pipeline de video mining à grande échelle",
     oneLiner:
-      "Détection de scènes, sélection de keyframes par embeddings CLIP et transcription synchronisée, sur des milliers de vidéos par heure.",
+      "J'ai construit le pipeline qui découpe les vidéos collectées en scènes, en choisit les images clés et les transcrit, à un millier de vidéos par heure.",
     badge: "infra",
     status: "live-demo",
     metrics: [
@@ -166,13 +166,13 @@ export const projects: Project[] = [
     slug: "monitoring-agent",
     title: "Agent de monitoring des Cloud Functions de scraping",
     oneLiner:
-      "Un agent LLM qui diagnostique et corrige lui-même les Cloud Functions de scraping en production, avec des garde-fous stricts.",
+      "J'ai conçu un agent qui diagnostique et corrige lui-même les Cloud Functions de scraping en production, avec des garde-fous stricts.",
     badge: "agent",
     status: "case-study",
     metrics: [
-      { value: "3", label: "niveaux de diagnostic" },
-      { value: "Auto-fix", label: "du code parser" },
-      { value: "//", label: "reconnexion multi-profils" },
+      { value: "Auto-fix", label: "du code d'extraction" },
+      { value: "Sessions", label: "reconnectées en parallèle" },
+      { value: "Validé", label: "en local avant déploiement" },
     ],
     stack: ["Claude Code CLI", "Playwright", "Cloud Tasks", "Cloud Run Jobs"],
     group: "opsci",
@@ -181,7 +181,7 @@ export const projects: Project[] = [
     slug: "gptlight",
     title: "GPT-Light — GPT-2 from scratch + fine-tuning",
     oneLiner:
-      "Implémentation complète d'un GPT-2 en PyTorch, chargement manuel des poids officiels OpenAI, fine-tuning supervisé sur une tâche de classification.",
+      "J'ai réimplémenté GPT-2 en PyTorch, chargé à la main les poids officiels d'OpenAI, puis affiné le modèle pour classer des spams.",
     badge: "model",
     status: "live-demo",
     metrics: [
@@ -198,7 +198,7 @@ export const projects: Project[] = [
     slug: "chatpdf",
     title: "ChatPDF — agent RAG agentique",
     oneLiner:
-      "Un agent LangGraph qui navigue dans un document (recherche sémantique, navigation entre chunks, lecture par page) plutôt qu'un simple top-k RAG.",
+      "Mon agent LangGraph choisit lui-même comment chercher dans un document : recherche sémantique, passages voisins, lecture d'une page entière.",
     badge: "orchestration",
     status: "live-demo",
     metrics: [
@@ -214,7 +214,7 @@ export const projects: Project[] = [
     slug: "queryrewriter",
     title: "QueryRewriter — fine-tuning QLoRA de Qwen",
     oneLiner:
-      "Génération d'un dataset synthétique de 15k exemples et fine-tuning QLoRA d'un Qwen 9B via LLaMA-Factory sur GPU loué, pour la réécriture de requêtes conversationnelles.",
+      "J'ai généré 15k exemples synthétiques et affiné Qwen 9B par QLoRA pour reformuler les questions de suivi dans un assistant RAG.",
     badge: "model",
     status: "write-up",
     metrics: [
@@ -229,11 +229,11 @@ export const projects: Project[] = [
     slug: "watchagent",
     title: "WatchAgent — surveillance vidéo par VLM local",
     oneLiner:
-      "Un flux RTSP segmenté par vision classique (peu coûteuse), puis décrit par un VLM local (Qwen2.5-VL via Ollama) avec mémoire conversationnelle inter-scènes.",
+      "Un flux vidéo découpé en scènes par vision classique, puis décrit par un VLM local (Qwen2.5-VL) qui se souvient des scènes précédentes.",
     badge: "agent",
     status: "write-up",
     metrics: [
-      { value: "CV", label: "avant VLM (coût-aware)" },
+      { value: "Tri", label: "par vision classique avant le VLM" },
       { value: "Qwen2.5-VL", label: "local (Ollama)" },
       { value: "3", label: "scènes de mémoire" },
     ],
