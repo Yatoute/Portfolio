@@ -1,9 +1,9 @@
 > **Testez-le en direct** : collez un SMS ou un e-mail sur la [démo classifieur de spam](/demos/spam-classifier).
 
-## Pourquoi ce projet
+## L'objectif
 
-Je voulais comprendre ce qui se passe à l'intérieur d'un Transformer en le
-reconstruisant, puis en y chargeant de vrais poids.
+Reconstruire un Transformer de bout en bout, puis y charger les poids
+officiels.
 
 ## Ce que j'ai fait
 
@@ -14,7 +14,7 @@ poids partagés entre l'embedding et la tête de sortie.
 **Les poids officiels d'OpenAI.** J'ai chargé à la main les checkpoints
 TensorFlow originaux (124M et 355M) dans mon implémentation : découpage de
 la matrice QKV fusionnée, transposition des poids, correspondance des
-LayerNorm. Le modèle génère du texte cohérent dans les deux tailles.
+LayerNorm. 
 
 **Un fine-tuning de classification.** En n'entraînant que le dernier bloc
 et une nouvelle tête, le modèle passe de 48 % à **97 % d'exactitude** sur

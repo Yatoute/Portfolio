@@ -48,7 +48,7 @@ export default function SpamClassifierDemo() {
       setResult(r);
     } catch {
       setError(
-        "La démo était peut-être en veille (elle scale à zéro entre deux visites) — réessayez dans quelques secondes."
+        "La démo démarre — réessayez dans quelques secondes."
       );
     } finally {
       setLoading(false);
@@ -68,7 +68,7 @@ export default function SpamClassifierDemo() {
         </h1>
         <p className="text-lg text-muted">
           GPT-2 (124M) implémenté from scratch, chargé avec les poids officiels OpenAI, fine-tuné
-          sur SMS Spam Collection — 96.96% accuracy sur le test set.
+          sur SMS Spam Collection — 96.96% d&apos;accuracy.
         </p>
       </div>
 

@@ -90,7 +90,7 @@ export default function VideoMiningDemo() {
       setError(
         e instanceof Error && e.message
           ? e.message
-          : "La démo était peut-être en train de démarrer (GPU alloué à la demande) — réessayez dans quelques secondes."
+          : "La démo démarre — réessayez dans quelques secondes."
       );
     } finally {
       setLoading(false);

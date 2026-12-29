@@ -1,6 +1,6 @@
 > **Testez la traduction en direct** : entrez un texte en français, éwé, kabiyè ou moba sur la [démo de traduction](/demos/traduction-togolais).
 
-## Diagnostiquer avant d'entraîner
+## Diagnostic
 
 J'ai d'abord mesuré NLLB-200 tel quel sur ces trois langues. J'ai trouvé un
 défaut systématique : il retire les accents du français en sortie, dans
@@ -16,7 +16,7 @@ paires, pour traduire dans les deux sens entre le français et l'éwé, le
 kabiyè et le moba. Le moba n'existe pas dans NLLB : j'ai ajouté son jeton
 de langue, initialisé à partir du mooré, la langue proche la mieux couverte.
 
-Faute de grosse carte graphique, j'ai fait tenir cet entraînement complet
+J'ai fait tenir cet entraînement complet
 sur **6 Go de VRAM** avec Adafactor, la précision fp16 et le gradient
 checkpointing.
 

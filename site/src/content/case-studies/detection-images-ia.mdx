@@ -6,11 +6,11 @@ Chez Opsci, la plateforme analyse des contenus collectés sur les réseaux
 sociaux et doit savoir si une image a été générée par IA. Les détecteurs
 publiés tiennent sur leurs benchmarks, mais s'effondrent face aux
 générateurs récents : le meilleur modèle ouvert que j'ai testé ne retrouvait
-que 14 % des images IA de notre jeu de test.
+que 14 % des images IA.
 
 ## Mon approche
 
-**Choisir la base par la mesure.** J'ai comparé plusieurs détecteurs ouverts
+**Choix du modèle de base.** J'ai comparé plusieurs détecteurs ouverts
 sur un jeu de calibration : des images authentiques antérieures aux
 générateurs modernes, et des images que j'ai générées. Community Forensics
 (ViT-Small, 22 M de paramètres) séparait le mieux les deux.
@@ -30,14 +30,12 @@ Image ─▶ ViT-Small (+ LoRA sur Wq/Wv) ─▶ jeton [CLS] ─▶ tête linéa
 
 ## Résultats
 
-Sur un jeu de test tenu à l'écart de l'entraînement : le rappel passe de
+Le rappel passe de
 14,4 % à **89,8 %** et l'AUC de 0,779 à **0,971**, sans perte de précision.
 
 ## En production
 
-Le modèle tourne chez Opsci pour environ **5 $ par million de posts**. Je
-relance le cycle diagnostic puis affinage à chaque nouveau générateur
-important.
+Le modèle tourne chez Opsci pour environ **5 $ par million de posts**.
 
 ## Stack technique
 

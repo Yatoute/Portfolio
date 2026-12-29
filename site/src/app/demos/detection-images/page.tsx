@@ -42,7 +42,7 @@ export default function DetectionImagesDemo() {
       setError(
         err instanceof Error && err.message
           ? err.message
-          : "La démo était peut-être en train de démarrer (GPU alloué à la demande) — réessayez dans quelques secondes."
+          : "La démo démarre — réessayez dans quelques secondes."
       );
     } finally {
       setLoading(false);
@@ -62,7 +62,7 @@ export default function DetectionImagesDemo() {
         </h1>
         <p className="text-lg text-muted">
           ViT-Small (Community Forensics) fine-tuné par LoRA en deux étages — rappel 89.8%, AUC
-          0.971 sur jeu de test tenu à l&apos;écart.
+          0.971.
         </p>
       </div>
 

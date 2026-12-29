@@ -40,9 +40,9 @@ export const projects: Project[] = [
     badge: "agent",
     status: "live-product",
     metrics: [
-      { value: "En ligne", label: "bêta sur invitation" },
+      { value: "En ligne", label: "sur vidiane.com" },
       { value: "LoRA", label: "voix affinée maison, auto-hébergée sur RunPod" },
-      { value: "12", label: "vidéos en galerie publique" },
+      { value: "Agent", label: "du lien à la vidéo finie" },
     ],
     stack: [
       "Claude Code (Opus & Sonnet 5.5)",
@@ -62,7 +62,7 @@ export const projects: Project[] = [
       src: "/videos/vidiane-228-connect.mp4",
       poster: "/videos/vidiane-228-connect.jpg",
       alt: "Publicité verticale réalisée par Vidiane pour les annonces de 228 Connect",
-      caption: "Publicité de 47 s réalisée par Vidiane pour 228 Connect.",
+      caption: "Publicité réalisée par Vidiane pour 228 Connect.",
     },
     group: "perso",
   },
@@ -172,7 +172,7 @@ export const projects: Project[] = [
     metrics: [
       { value: "Auto-fix", label: "du code d'extraction" },
       { value: "Sessions", label: "reconnectées en parallèle" },
-      { value: "Validé", label: "en local avant déploiement" },
+      { value: "Cloud Run", label: "service et jobs" },
     ],
     stack: ["Claude Code CLI", "Playwright", "Cloud Tasks", "Cloud Run Jobs"],
     group: "opsci",

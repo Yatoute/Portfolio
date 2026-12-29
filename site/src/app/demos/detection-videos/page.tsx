@@ -42,7 +42,7 @@ export default function DetectionVideosDemo() {
       setError(
         err instanceof Error && err.message
           ? err.message
-          : "La démo était peut-être en train de démarrer (GPU alloué à la demande) — réessayez dans quelques secondes. Le traitement prend quelques dizaines de secondes (16 frames échantillonnées, 30 premières secondes de la vidéo)."
+          : "La démo démarre — réessayez dans quelques secondes. Le traitement prend quelques dizaines de secondes (16 frames échantillonnées, 30 premières secondes de la vidéo)."
       );
     } finally {
       setLoading(false);

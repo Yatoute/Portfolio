@@ -1,9 +1,8 @@
-## Pourquoi ce projet
+## L'idée
 
-Faire décrire chaque image d'un flux vidéo par un modèle de vision-langage
-est inutile, puisque les images voisines se ressemblent, et coûteux. J'ai
-conçu un pipeline où la vision classique fait le tri, et où le VLM ne voit
-que les images utiles.
+Les images voisines d'un flux vidéo se ressemblent : la vision classique
+fait le tri, et le modèle de vision-langage (VLM) ne voit que les images
+utiles.
 
 ## Architecture
 
@@ -20,10 +19,7 @@ les images.
 
 ## État actuel
 
-Le pipeline tourne de bout en bout sur un flux RTSP simulé. Sur CPU, un
-appel au VLM prend environ 80 secondes, ce qui reste trop lent pour le temps
-réel. Les prochaines étapes : détection de personnes et d'objets, règles
-d'alerte et classification d'anomalies.
+Le pipeline tourne de bout en bout sur un flux RTSP simulé.
 
 ## Stack technique
 

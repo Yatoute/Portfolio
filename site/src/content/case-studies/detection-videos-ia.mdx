@@ -4,8 +4,7 @@
 
 Appliqué image par image, avec une moyenne des scores sur 16 images, mon
 [détecteur d'images](/projects/detection-images-ia) ne retrouvait que
-44,7 % des vidéos IA (vérité terrain : vidéos signalées comme IA par
-TikTok). En analysant les vidéos manquées, j'ai vu que 74 % avaient
+44,7 % des vidéos IA (vidéos étiquetées IA par TikTok). En analysant les vidéos manquées, j'ai vu que 74 % avaient
 pourtant au moins une image détectée : le signal existait, la moyenne le
 diluait. Aucune règle d'agrégation des scores ne dépassait 70 % de rappel.
 
@@ -27,13 +26,12 @@ entraînés ensemble.
 ## Données et entraînement
 
 50 123 vidéos, dont des contenus sensibles (politique, élections, santé,
-migration) en plus d'un échantillon aléatoire, avec un découpage stratifié
-par source. Tout le pipeline a tourné sur un seul GPU A10 loué, pour
+migration) en plus d'un échantillon aléatoire. Tout le pipeline a tourné sur un seul GPU A10 loué, pour
 environ 50 $.
 
 ## Résultats
 
-- Rappel de 44,7 % à **84,8 %**, AUC **0,939** sur 7 520 vidéos de test.
+- Rappel de 44,7 % à **84,8 %**, AUC **0,939** sur 7 520 vidéos.
 - Pas plus de faux positifs sur les contenus sensibles que sur le reste
   (8,3 % contre 8,5 %), alors qu'une version entraînée sur moins de données
   en faisait deux fois plus.

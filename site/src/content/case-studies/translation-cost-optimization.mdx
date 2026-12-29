@@ -7,7 +7,7 @@ de milliers par jour. La traduction passait par un service externe
 (LibreTranslate), à raison d'une requête HTTP par document : c'était lent et
 cher.
 
-## Le bon problème à résoudre
+## Choix du modèle
 
 J'ai d'abord testé des modèles de traduction plus récents, dont MADLAD-400.
 Ils hallucinaient sur les langues peu dotées. J'ai donc gardé les mêmes
@@ -28,13 +28,9 @@ automatique de la langue source.
 
 ## Résultats
 
-Sur un import réel de plus de 12 000 documents, le temps moyen par document
+Sur un import de plus de 12 000 documents, le temps moyen par document
 passe de 1 855 ms à **31 ms**, et le coût d'infrastructure baisse de
 **90 %**, pour une qualité de traduction identique.
-
-En production, j'ai aussi corrigé un interblocage entre requêtes
-concurrentes, une course au chargement des modèles (verrou par langue) et
-une recherche en faisceau qui dégénérait sur certains textes.
 
 ## Stack technique
 

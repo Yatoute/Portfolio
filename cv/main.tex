@@ -169,7 +169,7 @@ AI Engineer diplômé en 2026 (ENSAI/ENSAE), spécialisé dans la conception d�
   \begin{highlights}
     \item \textbf{Détection de contenus générés par IA (image \& vidéo)}, en cours - \href{https://yatoute.vercel.app/projects/detection-images-ia}{\faGlobe~démo live}.
     \begin{highlights}
-      \item Image : ViT-Small fine-tuné par \textbf{LoRA} (deux étages), \textbf{rappel 89.8\%} (vs 14.4\% avant), \textbf{AUC 0.971} sur un jeu de test tenu à l'écart ; déployé en production.
+      \item Image : ViT-Small fine-tuné par \textbf{LoRA} (deux étages), \textbf{rappel 89.8\%} (vs 14.4\% avant), \textbf{AUC 0.971} ; déployé en production.
       \item Vidéo : tête d'attention temporelle sur embeddings \texttt{[CLS]} (16 frames, LoRA), \textbf{rappel 84.8\%, AUC 0.939}, entraînée sur 50k vidéos (vs 44.7\% de rappel pour une moyenne simple par frame).
     \end{highlights}
     \item \textbf{Agent de monitoring} (LLM agent) pour le diagnostic et la correction autonome des Cloud Functions de scraping en production~: détection de dérive de schéma, résolution de challenges anti-bot, reconnexion de sessions, capacité des files ajustée.
@@ -224,7 +224,6 @@ AI Engineer diplômé en 2026 (ENSAI/ENSAE), spécialisé dans la conception d�
 \begin{highlights}
   \item Agent autonome multi-phases (\textbf{Claude Code}, Opus/Sonnet) : du lien d’une plateforme à la vidéo livrée (plan, tournage \mbox{Playwright}, motion design, montage FFmpeg), avec contrôle qualité automatique, validation humaine et conteneurs isolés.
   \item \textbf{Modèle de voix maison} : OmniVoice affiné par \textbf{LoRA} sur un corpus publicitaire que j’ai constitué (Demucs, Whisper) ; \textbf{auto-hébergé sur RunPod Serverless} (image Docker, démarrage à froid de 4 à 1 min).
-  \item \textbf{En ligne (bêta)} : 12 vidéos publiques, une pub de 45 s en \textbf{22 min} ; modèles ouverts évalués contre Claude ; plus de 1 000 tests.
 \end{highlights}
 
 \vspace{0.10cm}

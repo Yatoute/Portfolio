@@ -35,10 +35,9 @@ J'ai construit l'agent sur Claude Code, que je pilote depuis Python. Il
 travaille par phases (plan, tournage, composition, montage, présentation),
 chacune avec le modèle qui lui convient : Opus pour ce que le client juge,
 Sonnet pour l'exécution. Il appelle des outils que j'ai écrits, regarde ses
-propres images, mesure sa vidéo et corrige avant de livrer. Une phase
-interrompue reprend là où elle s'est arrêtée.
+propres images, mesure sa vidéo et corrige avant de livrer.
 
-La sécurité est dans le code, pas seulement dans le prompt : chaque vidéo
+La sécurité est assurée par le code : chaque vidéo
 tourne dans un conteneur isolé, et une passerelle filtre tout le trafic
 réseau de l'agent.
 
@@ -62,21 +61,6 @@ dans une image Docker que je construis avec GitHub Actions. En intégrant les
 poids à l'image et en gardant les modèles chargés entre deux appels, j'ai
 ramené le démarrage à froid de 4 minutes à 1 minute ; un appel à chaud
 répond en 4 secondes.
-
-## Mesurer avant de choisir
-
-J'ai confronté cinq modèles à poids ouverts (GLM, Qwen, DeepSeek, Mistral,
-Kimi) à Claude sur la même tâche. Le meilleur a rendu une vidéo correcte en
-83 minutes, contre 22 à 30 pour Claude : je suis resté sur Claude. J'ai aussi
-trouvé et corrigé un défaut qui invalidait le cache de prompt à chaque
-validation de plan.
-
-## Résultats
-
-- En ligne, en bêta sur invitation, avec 12 vidéos dans la
-  [galerie publique](https://vidiane.com/galerie).
-- Une publicité de 45 secondes en 22 minutes de travail de l'agent.
-- Plus de 1 000 tests automatisés et un déploiement continu.
 
 ## Stack technique
 

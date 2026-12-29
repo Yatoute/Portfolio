@@ -15,8 +15,7 @@ Vidéo ─▶ détection des scènes (PySceneDetect)
       └─▶ transcription par scène (WhisperX)
 ```
 
-Chaque étape est une Cloud Function qui reprend son travail là où elle
-s'est arrêtée et se replanifie avant d'atteindre sa limite de temps.
+Chaque étape est une Cloud Function indépendante.
 
 **Les images clés** sont choisies à l'échelle de la vidéo entière : je
 sélectionne des candidats par scène, puis un Farthest Point Sampling sur
@@ -26,12 +25,10 @@ mise à jour incrémentale des distances ramène le coût à O(N×K).
 
 **La transcription** est alignée mot à mot puis découpée selon les scènes.
 
-## Ce qui a fait gagner
+## Optimisations
 
 - Les vidéos partagées par plusieurs publications ne sont transcrites
-  qu'une fois : **2,3 fois moins d'inférences GPU** sur un import réel.
-- WhisperX n'est chargé qu'au moment de s'en servir : il occupait 33 des
-  36 secondes d'appels qui n'en avaient pas besoin.
+  qu'une fois : **2,3 fois moins d'inférences GPU** sur un import.
 
 ## Débit
 

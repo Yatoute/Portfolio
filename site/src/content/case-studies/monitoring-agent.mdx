@@ -25,8 +25,9 @@ Il sait :
 
 ## Garde-fous
 
-C'est la partie qui compte le plus pour un agent qui peut modifier du code
-en production :
+L'agent modifie du code en production, dans un cadre strict :
+
+
 
 - il reproduit la panne en local avant de toucher au code, et valide le
   correctif de bout en bout avant de déployer ;
@@ -38,8 +39,7 @@ en production :
 ## Architecture
 
 Un service Cloud Run reçoit les signaux d'échec et les met en file ; un
-Cloud Run Job traite la file puis s'arrête. On ne paie que pendant les
-réparations.
+Cloud Run Job traite la file puis s'arrête.
 
 ## Stack technique
 

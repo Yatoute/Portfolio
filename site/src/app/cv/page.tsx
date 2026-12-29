@@ -11,7 +11,7 @@ export default function CvPage() {
       <h1 className="animate-fade-up text-5xl font-extrabold tracking-tight">
         <span className="text-gradient">CV</span>
       </h1>
-      <p className="text-lg text-muted">Version PDF à jour, prête pour vos candidatures.</p>
+      
       <a
         href="/cv-yatoute-mintoama.pdf"
         download

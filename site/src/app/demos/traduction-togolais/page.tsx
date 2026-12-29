@@ -31,7 +31,7 @@ export default function TraductionTogolaisDemo() {
       setError(
         err instanceof Error && err.message
           ? err.message
-          : "La démo était peut-être en train de démarrer (GPU alloué à la demande) — réessayez dans quelques secondes."
+          : "La démo démarre — réessayez dans quelques secondes."
       );
     } finally {
       setLoading(false);

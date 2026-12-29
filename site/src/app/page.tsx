@@ -15,7 +15,7 @@ const modelLevelSkills = [
 ];
 
 const agentSkills = [
-  "Agents autonomes multi-phases — état, reprise, passage de relais (Claude Code)",
+  "Agents autonomes multi-phases — planification, exécution, contrôle (Claude Code)",
   "Conception d'outils et de skills pour agents, contrôles déterministes",
   "Garde-fous : validation humaine, conteneurs isolés, sorties réseau filtrées",
   "Évaluation de modèles, choix par phase, optimisation du cache et des coûts",
@@ -139,7 +139,7 @@ export default function Home() {
       {/* Featured projects */}
       <section className="flex flex-col gap-8">
         <div className="flex items-end justify-between">
-          <h2 className="text-3xl font-extrabold tracking-tight">Projets à fort impact</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight">Projets sélectionnés</h2>
           <Link href="/projects" className="text-sm font-semibold hover:underline" style={{ color: "var(--accent)" }}>
             Tous les projets →
           </Link>
