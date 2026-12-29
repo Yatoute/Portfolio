@@ -139,7 +139,7 @@ export default function Home() {
       {/* Featured projects */}
       <section className="flex flex-col gap-8">
         <div className="flex items-end justify-between">
-          <h2 className="text-3xl font-extrabold tracking-tight">Projets sélectionnés</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight">Autres projets à fort impact</h2>
           <Link href="/projects" className="text-sm font-semibold hover:underline" style={{ color: "var(--accent)" }}>
             Tous les projets →
           </Link>
