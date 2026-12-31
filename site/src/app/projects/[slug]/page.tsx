@@ -92,14 +92,14 @@ export default async function ProjectPage({
       </div>
 
       {project.video && (
-        <figure className="mx-auto flex w-full max-w-[340px] flex-col gap-3">
+        <figure className="mx-auto flex w-full max-w-[420px] flex-col gap-3">
           <video
             controls
             playsInline
             preload="none"
             poster={project.video.poster}
             aria-label={project.video.alt}
-            className="aspect-[9/16] w-full rounded-3xl"
+            className="aspect-[4/5] w-full rounded-3xl"
           >
             <source src={project.video.src} type="video/mp4" />
             <a href={project.video.src}>Télécharger la vidéo</a>

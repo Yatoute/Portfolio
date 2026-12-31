@@ -8,16 +8,16 @@ export function FlagshipCard({ project }: { project: Project }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="card-glass glow-border group grid overflow-hidden rounded-3xl transition-transform duration-300 ease-out hover:-translate-y-1 md:grid-cols-[280px_1fr]"
+      className="card-glass glow-border group grid overflow-hidden rounded-3xl transition-transform duration-300 ease-out hover:-translate-y-1 md:grid-cols-[340px_1fr]"
       style={{ "--glow-color": "var(--badge-agent-fg)" } as React.CSSProperties}
     >
       {project.video && (
-        <div className="relative aspect-[4/5] md:aspect-[9/16]">
+        <div className="relative aspect-[4/5] md:aspect-auto md:min-h-[425px]">
           <Image
             src={project.video.poster}
             alt={project.video.alt}
             fill
-            sizes="(min-width: 768px) 280px, 100vw"
+            sizes="(min-width: 768px) 340px, 100vw"
             className="object-cover"
           />
           <span
